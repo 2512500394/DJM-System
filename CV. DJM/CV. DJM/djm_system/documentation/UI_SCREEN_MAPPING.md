@@ -1,0 +1,57 @@
+# PEMETAAN ANTARMUKA PENGGUNA (UI SCREEN MAPPING)
+## SISTEM INFORMASI PENJUALAN DAN PENGOLAHAN LAPORAN CV. DADI JAYA MANDIRI
+
+Dokumen ini memetakan seluruh halaman antarmuka pengguna (*User Interface / UI*) ke Use Case (UC-01 s.d UC-16), aktor pelaksana, input utama, output tampilan, serta aturan validasi untuk melengkapi **Bab 3 — Desain Antarmuka** pada laporan SDS APSI 2026.
+
+---
+
+| UI-ID | Nama Layar Antarmuka | Berkas PHP | Aktor | Use Case Terkait | Input Utama | Output Tampilan Utama | Aturan Validasi |
+|---|---|---|---|---|---|---|---|
+| **UI-01** | Halaman Masuk (Login) | `auth/login.php` | Semua Aktor | - | Username / Email, Kata Sandi | Formulir login, pesan kesalahan kredensial | Wajib diisi, verifikasi hash bcrypt |
+| **UI-02** | Dashboard Administrator | `admin/dashboard.php` | Admin | UC-12 | Filter periode dashboard | Card metrik penjualan, kas, piutang, valuasi stok, grafik omzet bulanan, tabel faktur & stok rendah | Hanya data bisnis aktif |
+| **UI-03** | Katalog Data Kain | `admin/barang.php` | Admin | UC-03 | Kata kunci pencarian, filter jenis kain | Tabel katalog kain, kode, warna, harga, stok, badge status, tombol aksi | Pencarian multi-kolom |
+| **UI-04** | Form Tambah/Edit Kain | `admin/barang_form.php` | Admin | UC-03 | Kode kain, nama, jenis, warna, satuan, harga satuan, stok awal, deskripsi | Formulir input/edit data kain | Kode kain unik, harga & stok >= 0 |
+| **UI-05** | Riwayat Mutasi Stok | `admin/stok.php` | Admin | UC-01 | Filter jenis mutasi, tanggal, pencarian | Tabel mutasi barang masuk/keluar, nomor mutasi, volume, keterangan, petugas | Format tanggal valid |
+| **UI-06** | Form Input Mutasi Stok | `admin/stok_form.php` | Admin | UC-01 | Tanggal, jenis (masuk/keluar), bahan kain, kuantitas, keterangan | Form mutasi, preview stok saat ini | Qty > 0; jika keluar, qty <= stok saat ini |
+| **UI-07** | Master Data Pelanggan | `admin/pelanggan.php` | Admin | UC-04 | Pencarian nama toko/kontak, filter status | Tabel toko pelanggan, PIC, no telepon, kota, status aktif/nonaktif | Pencarian fleksibel |
+| **UI-08** | Form Tambah/Edit Pelanggan | `admin/pelanggan_form.php` | Admin | UC-04 | Nama toko, PIC, telepon, email, alamat pengiriman, opsi akun login (username & password) | Form input pelanggan | Nama toko & PIC wajib, username akun unik |
+| **UI-09** | Daftar Faktur Penjualan | `admin/invoice.php` | Admin | UC-05 | Pencarian faktur, filter status bayar, filter tanggal | Tabel faktur penjualan, nomor INV, total, terbayar, sisa, status badge | Format tanggal valid |
+| **UI-10** | Form Pembuatan Faktur | `admin/invoice_form.php` | Admin | UC-05 | Pelanggan, tanggal, item kain dinamis (kain, qty, harga satuan), catatan | Form faktur multi-item, kalkulasi subtotal realtime, grand total | Minimal 1 kain, qty <= stok tersedia kain |
+| **UI-11** | Rincian Faktur Penjualan | `admin/invoice_detail.php` | Admin | UC-05 | ID Faktur (GET) | Lembar rincian faktur, rincian kain, status bayar, riwayat voucher kas & bayar online | ID faktur harus terdaftar |
+| **UI-12** | Cetak Faktur Standar | `admin/invoice_print.php` | Admin, Pelanggan | UC-05 | ID Faktur (GET) | Lembar faktur siap cetak ukuran A4 (Kop CV DJM, rincian kain, tanda tangan penerima & kasir) | Cetak ramah kertas (@media print) |
+| **UI-13** | Daftar Surat Jalan | `admin/surat_jalan.php` | Admin, Gudang | UC-02 | Pencarian nomor SJ/toko, filter status | Tabel dokumen surat jalan, tanggal, pelanggan, referensi invoice, status | Filter status valid |
+| **UI-14** | Form Buat Surat Jalan | `admin/surat_jalan_form.php` | Admin, Gudang | UC-02 | Nomor SJ, tanggal, pelanggan, ref invoice (opsional), alamat tujuan, item kain dikirim | Form surat jalan, baris kain dinamis | Alamat wajib, minimal 1 item barang |
+| **UI-15** | Cetak Surat Jalan | `admin/surat_jalan_print.php` | Admin, Gudang | UC-02 | ID Surat Jalan (GET) | Dokumen fisik surat jalan resmi (Kop, rincian kain, 3 kolom TTD: Gudang, Sopir, Penerima) | Cetak ramah kertas (@media print) |
+| **UI-16** | Voucher Kas Masuk | `admin/kas_masuk.php` | Admin | UC-08 | Pencarian voucher, filter tanggal | Tabel penerimaan kas, nomor VKM, nama toko, ref faktur, jumlah nominal uang | Format tanggal valid |
+| **UI-17** | Form Voucher Kas Masuk | `admin/kas_masuk_form.php` | Admin | UC-08 | Nomor VKM, tanggal, toko pelanggan, faktur terkait, nominal bayar, keterangan | Form penerimaan kas, preview total faktur & sisa tagihan | Nominal > 0, nominal <= sisa tagihan |
+| **UI-18** | Cetak Voucher Kas Masuk | `admin/kas_masuk_print.php` | Admin | UC-08 | ID Kas Masuk (GET) | Kuitansi/voucher tanda terima kas resmi | Cetak format voucher |
+| **UI-19** | Voucher Kas Keluar | `admin/kas_keluar.php` | Admin | UC-06 | Pencarian nomor/penerima, filter tanggal | Tabel pengeluaran kas non-operasional, penerima dana, keterangan, total uang | Tanggal valid |
+| **UI-20** | Form Voucher Kas Keluar | `admin/kas_keluar_form.php` | Admin | UC-06 | Nomor VKK, tanggal, penerima dana, nominal kas keluar, keterangan keperluan | Form kas keluar | Penerima & keterangan wajib, nominal > 0 |
+| **UI-21** | Cetak Voucher Kas Keluar | `admin/kas_keluar_print.php` | Admin | UC-06 | ID Kas Keluar (GET) | Lembar voucher pengeluaran kas resmi perusahaan | Cetak format voucher |
+| **UI-22** | Biaya Operasional | `admin/biaya_operasional.php` | Admin | UC-07 | Pencarian transaksi, filter kategori, filter tanggal | Tabel beban operasional rutin (gaji, listrik, internet, dll), total beban | Filter kategori valid |
+| **UI-23** | Form Biaya Operasional | `admin/biaya_operasional_form.php` | Admin | UC-07 | Tanggal, kategori biaya, deskripsi pengeluaran, nominal biaya, catatan | Form pencatatan biaya | Deskripsi wajib, nominal > 0 |
+| **UI-24** | Laporan Keuangan Bahan | `admin/laporan_keuangan_bahan.php` | Admin | UC-13 | Filter rentang tanggal (mulai & akhir), tombol cetak, tombol ekspor CSV | Rekap omzet penjualan kain, total terbayar, sisa piutang, volume kain per jenis | Rentang tanggal valid |
+| **UI-25** | Laporan Kas Masuk/Keluar | `admin/laporan_kas.php` | Admin | UC-14 | Filter rentang tanggal, tombol cetak, tombol ekspor CSV | Tabel gabungan arus kas masuk & keluar, kolom saldo berjalan (running balance) | Tanggal mulai <= tanggal akhir |
+| **UI-26** | Laporan Nilai Stok Kain | `admin/laporan_stok.php` | Admin, Gudang | UC-15 | Pencarian kain, filter jenis kain, tombol cetak, tombol ekspor CSV | Valuasi stok kain (qty x harga satuan), total aset kain, highlight stok tipis | Filter jenis valid |
+| **UI-27** | Manajemen Akun Pengguna | `admin/pengguna.php` | Admin | UC-16 | Filter peran (role), pencarian nama/username | Tabel akun pengguna, username, email, role badge, tombol switch status aktif | Cegah hapus diri sendiri |
+| **UI-28** | Form Akun Pengguna | `admin/pengguna_form.php` | Admin | UC-16 | Nama, username, email, phone, role, password, konfirmasi password, status | Form user akun | Username unik, password match |
+| **UI-29** | Profil Akun Admin | `admin/profile.php` | Admin | UC-16 | Nama, email, phone, password lama, password baru | Form ubah profil & ganti kata sandi admin | Verifikasi password lama |
+| **UI-30** | Dashboard Kepala Gudang | `warehouse/dashboard.php` | Gudang | UC-12 | - | Metrik total jenis kain, volume stok, peringatan stok menipis, mutasi terkini, surat jalan hari ini | Data fisik non-keuangan |
+| **UI-31** | Mutasi Stok (Gudang) | `warehouse/stok.php` | Gudang | UC-01 | Pencarian, filter jenis mutasi | Tabel riwayat mutasi stok gudang | Filter valid |
+| **UI-32** | Form Mutasi (Gudang) | `warehouse/stok_form.php` | Gudang | UC-01 | Tanggal, jenis mutasi, kain, kuantitas, keterangan | Form mutasi stok masuk/keluar gudang | Qty > 0, stok cukup |
+| **UI-33** | Surat Jalan (Gudang) | `warehouse/surat_jalan.php` | Gudang | UC-02 | Pencarian nomor SJ/toko | Tabel surat jalan & tombol konfirmasi status terkirim | Update status terkirim |
+| **UI-34** | Dashboard Toko Pelanggan | `customer/dashboard.php` | Pelanggan | UC-12 | - | Info toko, total tagihan aktif, total sisa hutang, total terbayar, daftar faktur terbaru toko | Terisolasi per pelanggan |
+| **UI-35** | Tagihan Faktur Saya | `customer/tagihan.php` | Pelanggan | UC-11 | Filter status (belum lunas, cicilan, lunas) | Tabel seluruh faktur pesanan kain milik toko yang sedang login | Hanya faktur milik toko |
+| **UI-36** | Rincian Faktur Pelanggan | `customer/tagihan_detail.php` | Pelanggan | UC-11 | ID Faktur (GET) | Rincian jenis kain dipesan, subtotal, riwayat pembayaran toko, tombol bayar | Verifikasi kepemilikan faktur |
+| **UI-37** | Simulasi Pembayaran Tagihan | `customer/pembayaran.php` | Pelanggan | UC-10 | Pilihan faktur, nominal bayar, metode bayar (VA, QRIS, Bank, E-Wallet) | Form pembayaran interaktif, ringkasan sisa tagihan faktur | Nominal > 0 & <= sisa tagihan |
+| **UI-38** | Bukti Pembayaran Berhasil | `customer/pembayaran_sukses.php` | Pelanggan | UC-10 | ID Pembayaran (GET) | Kuitansi digital status BERHASIL, update sisa tagihan faktur otomatis | Pembayaran sukses tercatat |
+| **UI-39** | Bukti Pembayaran Gagal | `customer/pembayaran_gagal.php` | Pelanggan | UC-10 | ID Pembayaran (GET) | Notifikasi simulasi GAGAL, opsi coba lagi tanpa merubah saldo | Tidak merubah tagihan |
+| **UI-40** | Riwayat Bayar Pelanggan | `customer/riwayat.php` | Pelanggan | UC-11 | - | Rekapitulasi pembayaran offline (kasir) dan online toko bersangkutan | Terisolasi per pelanggan |
+| **UI-41** | Profil Toko Pelanggan | `customer/profile.php` | Pelanggan | UC-16 | PIC toko, telepon, alamat pengiriman, form ganti kata sandi | Form pembaruan alamat toko & ganti password | Verifikasi password lama |
+| **UI-42** | Dashboard Ringkasan Eksekutif | `owner/dashboard.php` | Owner | UC-12 | - | Metrik omzet, kas masuk, pengeluaran & ops, piutang, valuasi stok, grafik tren 6 bulan, komposisi kas, invoice terbaru, stok kritis, top pelanggan | Data eksekutif bisnis |
+| **UI-43** | Laporan Keuangan Bahan | `owner/laporan_keuangan_bahan.php` | Owner | UC-13 | Filter rentang tanggal (mulai & akhir), tombol cetak, tombol ekspor CSV | Rekapitulasi omzet penjualan kain, total kas terbayar, sisa piutang, volume kain per jenis, rincian per faktur | Rentang tanggal valid |
+| **UI-44** | Laporan Arus Kas Masuk/Keluar | `owner/laporan_kas.php` | Owner | UC-14 | Filter rentang tanggal, tombol cetak, tombol ekspor CSV | Arus kas gabungan penerimaan kasir, pembayaran online, kas keluar, dan biaya operasional beserta saldo berjalan | Tanggal mulai <= tanggal akhir |
+| **UI-45** | Laporan Nilai Stok Persediaan | `owner/laporan_stok.php` | Owner | UC-15 | Pencarian kain, filter jenis kain, tombol cetak, tombol ekspor CSV | Valuasi total nilai aset persediaan kain (stok x harga satuan), total kuantitas stok, status stok menipis | Filter jenis valid |
+| **UI-46** | Manajemen Akun Pengguna | `owner/pengguna.php` | Owner | UC-16 | Filter peran (Admin/Owner/Gudang/Pelanggan), pencarian nama/username | Tabel akun seluruh pengguna sistem, username, email, role badge, tombol switch status aktif/nonaktif | Cegah nonaktifkan akun sendiri |
+| **UI-47** | Form Akun Pengguna Baru/Edit | `owner/pengguna_form.php` | Owner | UC-16 | Nama, username, email, telepon, role, password, konfirmasi password, status | Form input/edit user akun sistem | Username unik, password match |
+| **UI-48** | Profil Pimpinan (Owner) | `owner/profile.php` | Owner | UC-16 | Nama, email, phone, password lama, password baru | Form ubah profil & ganti kata sandi pimpinan | Verifikasi password lama |\n
